@@ -1,4 +1,5 @@
 import type { MetadataRoute } from "next";
+import { SITE_URL } from "@/lib/seo";
 import postsData from "@/data/posts.json";
 import { lastModifiedOf } from "@/lib/article";
 
@@ -11,7 +12,7 @@ import { lastModifiedOf } from "@/lib/article";
 const CONTENT_UPDATED = new Date("2026-09-06");
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const base = process.env.NEXT_PUBLIC_SITE_URL || "https://gwanse.kr";
+  const base = SITE_URL;
 
   const postUrls: MetadataRoute.Sitemap = postsData.map((p) => ({
     url: `${base}/board/${p.id}`,

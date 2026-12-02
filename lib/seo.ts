@@ -1,7 +1,12 @@
 import type { FaqItem, Post } from "./article";
 import { countWords, lastModifiedOf } from "./article";
 
-export const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://gwanse.kr";
+/**
+ * 대표 주소는 www 로 고정한다(환경변수로 덮어쓰지 않는다).
+ * Vercel 이 gwanse.kr → www.gwanse.kr 로 리디렉션하는데 canonical·sitemap 이 www 없는 주소를
+ * 가리키면 서로 반대를 가리켜 색인이 안 된다(fundfinpro 에서 확인된 문제).
+ */
+export const SITE_URL = "https://www.gwanse.kr";
 export const SITE_NAME = "관세계산기";
 export const OG_IMAGE = `${SITE_URL}/thumb.webp`;
 

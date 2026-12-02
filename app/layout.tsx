@@ -5,6 +5,7 @@ import { Analytics } from "@vercel/analytics/next";
 import "./globals.css";
 import Link from "next/link";
 import NavBar from "./components/NavBar";
+import { SITE_URL, OG_IMAGE } from "@/lib/seo";
 
 const notoSansKR = Noto_Sans_KR({
   subsets: ["latin"],
@@ -19,7 +20,7 @@ export const metadata: Metadata = {
   },
   description:
     "관세계산기로 일본·미국·중국 해외직구 관세를 실시간 환율로 즉시 계산하세요. 면세점 관세계산, 합산과세 체크, 품목별 관세율 자동 적용. 관세란 무엇인지부터 절세 방법까지 한눈에.",
-  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "https://gwanse.kr"),
+  metadataBase: new URL(SITE_URL),
   alternates: { canonical: "/" },
   keywords: [
     "관세계산기",
@@ -46,14 +47,14 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     locale: "ko_KR",
-    url: process.env.NEXT_PUBLIC_SITE_URL || "https://gwanse.kr",
+    url: SITE_URL,
     siteName: "관세계산기",
     title: "관세계산기 - 해외직구 관세 즉시 계산",
     description:
       "일본·미국·중국 해외직구 관세를 실시간 환율로 즉시 계산. 면세점 관세, 합산과세 체크, 품목별 세율 자동 적용.",
     images: [
       {
-        url: "https://gwanse.kr/thumb.webp",
+        url: OG_IMAGE,
         width: 1200,
         height: 630,
         alt: "관세계산기 썸네일",
@@ -64,7 +65,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "관세계산기 - 해외직구 관세 즉시 계산",
     description: "일본·미국·중국 해외직구 관세를 실시간 환율로 즉시 계산. 면세점 관세, 합산과세 체크.",
-    images: ["https://gwanse.kr/thumb.webp"],
+    images: [OG_IMAGE],
   },
   robots: {
     index: true,
@@ -98,7 +99,7 @@ const jsonLd = {
   "@type": "WebApplication",
   name: "관세계산기",
   description: "일본·미국·중국 해외직구 관세 및 부가세 즉시 계산 서비스",
-  url: process.env.NEXT_PUBLIC_SITE_URL || "https://gwanse.kr",
+  url: SITE_URL,
   applicationCategory: "FinanceApplication",
   operatingSystem: "Web",
   offers: { "@type": "Offer", price: "0", priceCurrency: "KRW" },
@@ -117,10 +118,10 @@ const orgJsonLd = {
   "@context": "https://schema.org",
   "@type": "Organization",
   name: "관세계산기",
-  url: process.env.NEXT_PUBLIC_SITE_URL || "https://gwanse.kr",
+  url: SITE_URL,
   logo: {
     "@type": "ImageObject",
-    url: `${process.env.NEXT_PUBLIC_SITE_URL || "https://gwanse.kr"}/thumb.webp`,
+    url: OG_IMAGE,
     width: 1200,
     height: 630,
   },
@@ -130,12 +131,12 @@ const siteJsonLd = {
   "@context": "https://schema.org",
   "@type": "WebSite",
   name: "관세계산기",
-  url: process.env.NEXT_PUBLIC_SITE_URL || "https://gwanse.kr",
+  url: SITE_URL,
   inLanguage: "ko",
   publisher: {
     "@type": "Organization",
     name: "관세계산기",
-    url: process.env.NEXT_PUBLIC_SITE_URL || "https://gwanse.kr",
+    url: SITE_URL,
   },
 };
 
