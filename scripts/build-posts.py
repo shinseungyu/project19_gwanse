@@ -25,7 +25,7 @@ REQUIRED = ('id', 'title', 'date', 'category', 'summary', 'content', 'tags')
 # 본문이 너무 짧으면 '가치가 별로 없는 콘텐츠' 판정의 원인이 된다. 최소선을 강제한다.
 MIN_CONTENT = 1500
 # 아직 보강 전인 글. 여기 있는 id 는 짧아도 실패 대신 경고만 낸다. 보강하면 목록에서 지운다.
-PENDING_REWRITE = {3, 4, 7, 11, 14, 15}
+PENDING_REWRITE: set[int] = set()
 
 
 def load(path: pathlib.Path) -> dict:
