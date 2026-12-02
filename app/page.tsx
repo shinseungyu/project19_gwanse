@@ -9,6 +9,7 @@ import {
   ORIGIN_COUNTRIES,
   VAT_RATE,
   VITAMIN_BOTTLE_LIMIT,
+  GENERAL_CLEARANCE_CATEGORIES,
 } from "@/lib/constants";
 import postsData from "@/data/posts.json";
 import styles from "./page.module.css";
@@ -20,6 +21,8 @@ export default function HomePage() {
   const [category, setCategory] = useState<string>("clothing");
   const [priceLocal, setPriceLocal] = useState<string>("");
   const [shippingLocal, setShippingLocal] = useState<string>("");
+  /** 배대지 등에 내는 국제 배송비(원). 면세 판단에는 빠지고, 과세될 때만 과세가격에 더한다. */
+  const [intlShippingKRW, setIntlShippingKRW] = useState<string>("");
   const [bottleCount, setBottleCount] = useState<string>("");
 
   const selectedCategory = PRODUCT_CATEGORIES.find((c) => c.id === category);
@@ -31,7 +34,10 @@ export default function HomePage() {
     const totalLocal = price + shipping;
     if (!rates || !rate || totalLocal <= 0) return null;
 
-    const dutyFreeLimit = selectedOrigin?.dutyFreeLimit ?? 150;
+    // 미국발 200달러는 목록통관 물품에만 적용된다. 영양제·식품 같은 일반통관 품목은 어디서 오든 150달러.
+    const dutyFreeLimit = GENERAL_CLEARANCE_CATEGORIES.includes(category)
+      ? 150
+      : selectedOrigin?.dutyFreeLimit ?? 150;
     let totalUSD = totalLocal;
     if (selectedOrigin?.id === "jp") totalUSD = totalLocal / rates.JPY;
     else if (selectedOrigin?.id === "cn") totalUSD = totalLocal / rates.CNY;
@@ -45,12 +51,15 @@ export default function HomePage() {
       ? (selectedCategory.dutyRate as Record<string, number>)[origin] ?? 0.08
       : 0.08;
     const totalKRW = Math.round(totalUSD * rate);
-    const customsDuty = Math.round(totalKRW * dutyRate);
-    const vat = Math.round((totalKRW + customsDuty) * VAT_RATE);
+    // 면세 한도를 넘으면 국제 운송비까지 포함한 과세가격에 세금이 붙는다.
+    const intlKRW = Math.max(0, Math.round(parseFloat(intlShippingKRW) || 0));
+    const taxBaseKRW = totalKRW + intlKRW;
+    const customsDuty = Math.round(taxBaseKRW * dutyRate);
+    const vat = Math.round((taxBaseKRW + customsDuty) * VAT_RATE);
     const totalTax = customsDuty + vat;
-    const totalCost = totalKRW + totalTax;
-    return { isDutyFree: false, totalLocal, totalUSD, totalKRW, dutyRate, customsDuty, vat, totalTax, totalCost, dutyFreeLimit };
-  }, [priceLocal, shippingLocal, rate, rates, selectedCategory, selectedOrigin, origin]);
+    const totalCost = taxBaseKRW + totalTax;
+    return { isDutyFree: false, totalLocal, totalUSD, totalKRW, intlKRW, taxBaseKRW, dutyRate, customsDuty, vat, totalTax, totalCost, dutyFreeLimit };
+  }, [priceLocal, shippingLocal, intlShippingKRW, rate, rates, selectedCategory, selectedOrigin, origin, category]);
 
   const [qnaOpen, setQnaOpen] = useState<number | null>(null);
   const showVitaminWarning = category === "vitamins" && parseInt(bottleCount) > VITAMIN_BOTTLE_LIMIT;
@@ -59,11 +68,11 @@ export default function HomePage() {
   const MAIN_FAQS = [
     {
       q: "달러가 아닌 엔화나 위안화로 결제하면 어떻게 계산하나요?",
-      a: "세관에서는 물건이 한국에 도착하는 날(입항일)의 '과세환율'을 기준으로 모든 금액을 확인합니다. 본 계산기에서 출발 국가를 일본이나 중국으로 선택하시면 현지 통화로 편리하게 입력하면서 예상되는 달러 환산액을 미리 확인할 수 있습니다.",
+      a: "세관은 시장 환율이 아니라 관세청이 매주 정하는 '과세환율'로 금액을 원화로 바꿉니다. 그래서 본 계산기(실시간 환율) 결과와 약간 차이가 날 수 있습니다. 본 계산기에서 출발 국가를 일본이나 중국으로 선택하시면 현지 통화로 편리하게 입력하면서 예상되는 달러 환산액을 미리 확인할 수 있습니다.",
     },
     {
       q: "배대지(배송대행지) 요금도 세금 부과 기준(과세가격)에 포함되나요?",
-      a: "아닙니다. 면세 한도($150 또는 $200)를 계산할 때나 세금을 책정할 때, 배대지에 지불하는 국제 배송비는 포함되지 않습니다. 오직 해외 쇼핑몰에 지불한 총 금액(물건값 + 현지 배송비 + 현지 세금)이 기준이 됩니다.",
+      a: "면세 여부를 따질 때와 세금을 매길 때가 다릅니다. 면세 한도($150, 미국 목록통관 $200)는 물품가격(물건값 + 현지 세금 + 현지 배송비)으로 판단하고, 배대지에 내는 국제 배송비는 따로 구분되면 빠집니다. 하지만 한도를 넘어 과세되면 국제 운송비와 보험료까지 더한 과세가격에 관세와 부가세가 붙습니다. 계산기의 '국제 배송비' 칸이 이 부분을 반영합니다.",
     },
     {
       q: "목록통관과 일반통관의 차이가 무엇인가요?",
@@ -210,13 +219,26 @@ export default function HomePage() {
               {/* 배송비 */}
               <div className={styles.formGroup}>
                 <label className={styles.label} htmlFor="shipping">
-                  배송비 ({selectedOrigin?.currency ?? "USD"}) · 없으면 0
+                  현지 배송비·세금 ({selectedOrigin?.currency ?? "USD"}) · 없으면 0
                 </label>
                 <input
                   id="shipping" type="number" className={styles.input}
                   placeholder="예: 0 (무료배송)"
                   min="0" step="any" value={shippingLocal}
                   onChange={(e) => setShippingLocal(e.target.value)}
+                />
+              </div>
+
+              {/* 국제 배송비 */}
+              <div className={styles.formGroup}>
+                <label className={styles.label} htmlFor="intlShipping">
+                  국제 배송비·배대지 요금 (원) · 선택
+                </label>
+                <input
+                  id="intlShipping" type="number" className={styles.input}
+                  placeholder="예: 15000 — 면세 판단엔 빠지고, 과세되면 세금 기준에 더해집니다"
+                  min="0" step="any" value={intlShippingKRW}
+                  onChange={(e) => setIntlShippingKRW(e.target.value)}
                 />
               </div>
 
@@ -232,7 +254,7 @@ export default function HomePage() {
                   {showVitaminWarning && (
                     <div className={styles.vitaminWarning}>
                       <AlertTriangle size={14} style={{ flexShrink: 0 }} />
-                      6병 초과 시 일반통관 대상 — 세관 서류 제출 필요
+                      6병을 넘으면 자가사용으로 인정되지 않아 면세가 안 되고, 식약처 요건 확인 대상이 됩니다(통관 보류 가능)
                     </div>
                   )}
                 </div>
@@ -276,7 +298,7 @@ export default function HomePage() {
                           {result.totalCost?.toLocaleString("ko-KR")}원
                         </div>
                         <div className={styles.resultHeroSub}>
-                          상품금액 {result.totalKRW?.toLocaleString("ko-KR")}원 + 세금 {result.totalTax?.toLocaleString("ko-KR")}원
+                          상품·배송 {result.taxBaseKRW?.toLocaleString("ko-KR")}원 + 세금 {result.totalTax?.toLocaleString("ko-KR")}원
                         </div>
                       </div>
                       <div className={styles.resultDivider}>계산 내역</div>
@@ -289,8 +311,18 @@ export default function HomePage() {
                         <span className={styles.resultRowValue}>${result.totalUSD.toFixed(2)}</span>
                       </div>
                       <div className={styles.resultRow}>
-                        <span className={styles.resultRowLabel}>원화 과세가격</span>
+                        <span className={styles.resultRowLabel}>물품가격 (원화)</span>
                         <span className={styles.resultRowValue}>{result.totalKRW?.toLocaleString("ko-KR")}원</span>
+                      </div>
+                      {(result.intlKRW ?? 0) > 0 && (
+                        <div className={styles.resultRow}>
+                          <span className={styles.resultRowLabel}>+ 국제 배송비</span>
+                          <span className={styles.resultRowValue}>{result.intlKRW?.toLocaleString("ko-KR")}원</span>
+                        </div>
+                      )}
+                      <div className={styles.resultRow}>
+                        <span className={styles.resultRowLabel}>과세가격</span>
+                        <span className={styles.resultRowValue}>{result.taxBaseKRW?.toLocaleString("ko-KR")}원</span>
                       </div>
                       <div className={styles.resultTaxSection}>
                         <div className={styles.resultRow}>

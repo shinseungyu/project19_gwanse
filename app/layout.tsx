@@ -6,6 +6,7 @@ import "./globals.css";
 import Link from "next/link";
 import NavBar from "./components/NavBar";
 import { SITE_URL, OG_IMAGE } from "@/lib/seo";
+import { CONTACT_EMAIL } from "@/lib/constants";
 
 const notoSansKR = Noto_Sans_KR({
   subsets: ["latin"],
@@ -177,7 +178,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <div className="max-w-[1200px] mx-auto px-4">
             <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
               <p className="text-xs text-gray-400">
-                © 2026 gwanse.kr · 문의: contact@gwanse.kr
+                © 2026 gwanse.kr · 문의: {CONTACT_EMAIL}
               </p>
               <nav className="flex flex-wrap gap-4">
                 <Link href="/about" className="text-xs text-gray-400 hover:text-gray-600">사이트 소개</Link>

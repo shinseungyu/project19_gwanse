@@ -7,6 +7,12 @@ export const VAT_RATE = 0.1;
 
 export const VITAMIN_BOTTLE_LIMIT = 6;
 
+/**
+ * 목록통관에서 빠지는(일반통관) 품목. 미국에서 와도 면세 한도가 200달러가 아니라 150달러다.
+ * 의약품·건강기능식품·식품류 등은 목록통관 배제 대상이다.
+ */
+export const GENERAL_CLEARANCE_CATEGORIES: readonly string[] = ["vitamins", "food"];
+
 export const PRODUCT_CATEGORIES = [
   { id: "clothing",    label: "의류·신발·가방",     dutyRate: { us: 0.13, jp: 0.13, cn: 0.13, eu: 0.13 }, description: "의류, 신발, 핸드백, 지갑 등" },
   { id: "electronics", label: "전자제품",            dutyRate: { us: 0,    jp: 0,    cn: 0,    eu: 0    }, description: "스마트폰, 노트북, 태블릿, 카메라 등" },
@@ -27,3 +33,6 @@ export const ORIGIN_COUNTRIES = [
   { id: "cn", label: "중국",   flag: "🇨🇳", currency: "CNY", symbol: "¥",  dutyFreeLimit: DUTY_FREE_LIMIT_OTHER },
   { id: "eu", label: "유럽",   flag: "🇪🇺", currency: "EUR", symbol: "€",  dutyFreeLimit: DUTY_FREE_LIMIT_OTHER },
 ] as const;
+
+/** 사이트 문의 이메일. 정책·문의·소개 페이지가 함께 쓴다. (gwanse.kr 도메인 메일은 MX 가 없어 수신 불가) */
+export const CONTACT_EMAIL = "shinsy711@gmail.com";
