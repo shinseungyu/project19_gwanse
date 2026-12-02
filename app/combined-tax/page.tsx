@@ -81,7 +81,10 @@ function CombinedTaxTab() {
 
       {/* 물품 입력 */}
       <div className={styles.formGroup} style={{ marginTop: 20 }}>
-        <label className={styles.label}>합산될 물품 가격 ({getCurrencyLabel()})</label>
+        <label className={styles.label}>합산될 수 있는 물품 가격 ({getCurrencyLabel()})</label>
+        <p style={{ margin: "0 0 10px", fontSize: 12, color: "var(--text-secondary)", lineHeight: 1.6 }}>
+          같은 판매자에게서 같은 날 산 물건, 또는 배대지에서 한 상자로 합배송할 물건을 넣으세요.
+        </p>
         <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
           {items.map((item, index) => (
             <div key={item.id} style={{ display: "flex", gap: 8, alignItems: "center" }}>
@@ -147,11 +150,11 @@ function CombinedTaxTab() {
             {isOverLimit ? (
               <>
                 <div style={{ display: "flex", alignItems: "center", gap: 7, fontWeight: 700, fontSize: 15, marginBottom: 8 }}>
-                  <AlertTriangle size={18} /> ⚠️ 합산과세 대상 — 입항일을 분리하세요
+                  <AlertTriangle size={18} /> ⚠️ 합치면 면세 한도 초과
                 </div>
                 <p style={{ margin: 0, fontSize: 13, lineHeight: 1.7, color: "var(--text-primary)" }}>
-                  면세 한도(${limit})를 초과했습니다. 같은 날 한국에 도착하면 <strong>{getCurrencySymbol()}{totalLocal.toLocaleString("ko-KR", { maximumFractionDigits: 2 })} 전체 금액</strong>에 관세·부가세가 부과됩니다.<br />
-                  <span style={{ color: "var(--danger)", fontWeight: 600 }}>👉 결제일을 나누거나 배송대행지 발송 날짜를 조절하세요.</span>
+                  합계가 면세 한도(${limit})를 넘었습니다. 이 물건들이 같은 판매자에게서 같은 날 산 것이거나 한 운송장(합배송)으로 들어오면 <strong>{getCurrencySymbol()}{totalLocal.toLocaleString("ko-KR", { maximumFractionDigits: 2 })} 전체 금액</strong>에 관세·부가세가 붙습니다.<br />
+                  <span style={{ color: "var(--danger)", fontWeight: 600 }}>👉 판매자와 구매일이 서로 다르고 따로 배송되는 물건이라면 건마다 따로 판단합니다.</span>
                 </p>
               </>
             ) : (
@@ -160,7 +163,7 @@ function CombinedTaxTab() {
                   <CheckCircle2 size={18} /> ✅ 안전 — 면세 한도 이내입니다
                 </div>
                 <p style={{ margin: 0, fontSize: 13, lineHeight: 1.7, color: "var(--text-primary)" }}>
-                  면세 한도(${limit}) 이내이므로 같은 날 도착해도 합산과세가 부과되지 않습니다.
+                  합쳐도 면세 한도(${limit}) 이내라 합산되더라도 관세·부가세가 붙지 않습니다.
                 </p>
               </>
             )}
@@ -173,9 +176,13 @@ function CombinedTaxTab() {
         <section>
           <h2 style={{ fontSize: 17, fontWeight: 800, margin: "0 0 10px", color: "var(--text-primary)" }}>합산과세란 무엇인가요?</h2>
           <p style={{ fontSize: 14, color: "var(--text-secondary)", lineHeight: 1.8, margin: 0 }}>
-            <strong>합산과세</strong>란 같은 나라에서 출발한 해외 직구 물건이 <strong>같은 날(입항일 기준) 2건 이상</strong> 한국에 도착할 경우,
-            세관이 모든 물건의 가격을 합산해 면세 한도 초과 여부를 판단하는 제도입니다.
-            각각의 주문이 면세 한도 이내라도 합산 금액이 초과하면 전체 금액에 관세와 부가세가 부과됩니다.
+            <strong>합산과세</strong>란 면세 한도 이하로 나눠 들여온 물건들의 가격을 세관이 합쳐서 면세 여부를 판단하는 것입니다.
+            지금 기준으로 합산되는 경우는 <strong>① 하나의 운송장(B/L·AWB)으로 들어온 물품을 나눠 통관하는 경우</strong>와
+            <strong> ② 같은 해외 판매자에게서 같은 날 구매한 물품을 나눠 반입하는 경우</strong>입니다.
+            합친 금액이 한도를 넘으면 초과분이 아니라 전체 금액에 관세와 부가세가 붙습니다.
+          </p>
+          <p style={{ fontSize: 13, color: "var(--text-secondary)", lineHeight: 1.8, margin: "10px 0 0" }}>
+            합산 기준은 2022년 11월에 바뀌었습니다. 예전에는 '같은 날 입항'하면 합산했지만, 지금은 같은 운송장으로 들어온 물품을 나눠 통관하거나 같은 해외 판매자에게서 같은 날 산 물품을 나눠 들여올 때 합산합니다. 판매자와 구매일이 다른 물건은 같은 날 도착해도 각각 판단합니다.
           </p>
         </section>
 
@@ -184,18 +191,18 @@ function CombinedTaxTab() {
           <ul style={{ margin: 0, paddingLeft: 18, fontSize: 13, color: "var(--text-primary)", lineHeight: 1.9 }}>
             <li>초과분에만 세금이 붙는 게 아닙니다. <strong>한 푼이라도 초과하면 전체 금액이 과세 대상</strong>이 됩니다.</li>
             <li>예: 일본 직구 ¥15,000 + ¥8,000 = ¥23,000 (USD 환산 약 $155) → $150 초과 → <strong>¥23,000 전체에 관세 부과</strong></li>
-            <li>각각 따로 주문했더라도 같은 날 입항하면 합산됩니다.</li>
-            <li>라쿠텐, 아마존 재팬, 큐텐 재팬 등 <strong>여러 쇼핑몰에서 동시 구매 시 특히 위험</strong>합니다.</li>
+            <li>한 판매자에게서 한 번에 산 물건을 <strong>여러 상자로 나눠 보내도 합산</strong>됩니다.</li>
+            <li>배대지에서 여러 쇼핑몰 물건을 <strong>한 상자로 합배송</strong>하면 한 건으로 통관되어 합계로 면세 여부를 판단합니다.</li>
           </ul>
         </section>
 
         <section>
-          <h3 style={{ fontSize: 14, fontWeight: 800, margin: "0 0 10px", color: "var(--text-primary)" }}>합산과세 피하는 3가지 방법</h3>
+          <h3 style={{ fontSize: 14, fontWeight: 800, margin: "0 0 10px", color: "var(--text-primary)" }}>합법적으로 대비하는 3가지 방법</h3>
           <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
             {[
-              { num: "①", title: "입항일 분리", desc: "첫 번째 물건이 한국 통관을 완료한 뒤 다음 배송대행지 발송을 요청하세요. 입항일이 달라지면 합산 대상에서 제외됩니다." },
-              { num: "②", title: "출발 국가 분산", desc: "미국과 일본처럼 서로 다른 나라에서 구매한 물건은 합산되지 않습니다. 장바구니를 국가별로 나눠 결제하는 것도 방법입니다." },
-              { num: "③", title: "수취인 분리", desc: "가족 각각의 이름과 개인통관고유부호로 수취인을 다르게 설정하면 별도 건으로 처리됩니다. 단, 주소도 다른 게 안전합니다." },
+              { num: "①", title: "합배송 전에 합계부터 확인", desc: "배대지에서 묶어 보내면 한 운송장으로 들어와 합계로 판단합니다. 합계가 한도를 넘는다면 상자를 나눌지, 세금을 내고 배송비를 아낄지 비교해 보세요." },
+              { num: "②", title: "같은 판매자 물건은 한 번에 판단", desc: "같은 판매자에게서 같은 날 산 물건은 상자를 나눠도 합산됩니다. 나눠 사야 한다면 실제로 필요한 시점에 날짜를 달리해 구매하세요." },
+              { num: "③", title: "구매 영수증 보관", desc: "판매자나 구매일이 다르다는 것을 세관이 물으면 주문 내역과 결제 영수증으로 입증할 수 있습니다." },
             ].map((item) => (
               <div key={item.num} style={{ display: "flex", gap: 12, padding: "12px 14px", background: "var(--primary-light)", border: "1px solid var(--primary-border)", borderRadius: 10 }}>
                 <span style={{ fontSize: 18, fontWeight: 900, color: "var(--primary)", flexShrink: 0 }}>{item.num}</span>
@@ -225,6 +232,17 @@ function CombinedTaxTab() {
               ))}
             </tbody>
           </table>
+          <p style={{ margin: "8px 0 0", fontSize: 12, color: "var(--text-muted)", lineHeight: 1.6 }}>
+            영양제·식품처럼 목록통관에서 빠지는 품목은 미국에서 와도 $150이 한도입니다.
+          </p>
+        </section>
+
+        <section style={{ padding: "14px 16px", background: "#fffbeb", border: "1px solid #fde68a", borderRadius: 10 }}>
+          <h3 style={{ fontSize: 13, fontWeight: 800, margin: "0 0 6px", color: "#92400e" }}>이렇게 하면 안 됩니다</h3>
+          <p style={{ margin: 0, fontSize: 13, color: "var(--text-primary)", lineHeight: 1.8 }}>
+            한 번에 산 물건을 가족 이름으로 나눠 받거나, 판매자에게 송장 금액을 낮춰 달라고 하는 것은 부당 분할 반입·저가 신고에 해당할 수 있습니다.
+            적발되면 세금을 추징당하고 가산세가 붙을 수 있으니 피하세요.
+          </p>
         </section>
       </article>
     </div>
@@ -609,16 +627,16 @@ function ShippingTab() {
         <section>
           <h2 style={{ fontSize: 17, fontWeight: 800, margin: "0 0 10px", color: "var(--text-primary)" }}>배송비도 관세 과세가격에 포함됩니다</h2>
           <p style={{ fontSize: 14, color: "var(--text-secondary)", lineHeight: 1.8, margin: 0 }}>
-            많은 분들이 놓치는 부분입니다. 해외직구 관세를 계산할 때 <strong>상품 가격 + 배송비</strong>를 합산한 금액이 과세가격(CIF 기준)이 됩니다.
-            배송비가 높으면 면세 한도를 초과할 수 있으므로, 배송비까지 포함해서 미리 계산해보는 것이 중요합니다.
+            면세 여부와 세금 계산에서 배송비를 다르게 봅니다. 면세 한도는 <strong>물품가격(물건값 + 현지 세금 + 현지 배송비)</strong>으로 판단하고,
+            한국으로 오는 국제 배송비는 따로 구분되면 빠집니다. 하지만 한도를 넘어 과세되면 <strong>국제 운송비와 보험료까지 더한 과세가격</strong>에 관세·부가세가 붙습니다.
           </p>
         </section>
 
         <section style={{ padding: "16px 18px", background: "#fff5f5", border: "1.5px solid #fecaca", borderRadius: 12 }}>
           <h3 style={{ fontSize: 14, fontWeight: 800, margin: "0 0 10px", color: "var(--danger)" }}>⚠️ 배송비 관련 주의사항</h3>
           <ul style={{ margin: 0, paddingLeft: 18, fontSize: 13, color: "var(--text-primary)", lineHeight: 1.9 }}>
-            <li><strong>배대지(배송대행지) 수수료도 포함</strong> — 현지 쇼핑몰 배송비 + 배대지 → 한국 국제 배송비 전부 합산됩니다.</li>
-            <li><strong>무료배송 상품이 유리</strong> — 배송비가 0이면 상품 가격만으로 면세 여부가 결정됩니다.</li>
+            <li><strong>과세되면 국제 배송비도 세금 기준</strong> — 한도를 넘는 물건은 배대지 → 한국 배송비까지 과세가격에 들어갑니다.</li>
+            <li><strong>현지 배송비는 면세 판단에 들어감</strong> — 쇼핑몰에 낸 배송비는 물품가격에 포함되므로, 무료배송이면 한도 계산에 유리합니다.</li>
             <li><strong>EMS vs K-Packet</strong> — EMS는 빠르지만 비쌈. K-Packet은 2kg 이하 소형 상품에 저렴합니다.</li>
             <li><strong>부피무게 주의</strong> — 실제 무게보다 부피가 크면 부피무게 기준으로 요금이 책정될 수 있습니다.</li>
           </ul>
@@ -662,7 +680,7 @@ function ShippingTab() {
           <h3 style={{ fontSize: 13, fontWeight: 800, margin: "0 0 6px", color: "var(--text-primary)" }}>💡 배송비 절약 팁</h3>
           <p style={{ margin: 0, fontSize: 13, color: "var(--text-secondary)", lineHeight: 1.85 }}>
             같은 배대지로 보내는 물건은 <strong>합포장(consolidation)</strong>으로 묶으면 배송비를 줄일 수 있습니다.
-            단, 합포장 시 여러 주문이 같은 날 발송되므로 합산과세 여부를 꼭 확인하세요.
+            단, 합포장하면 한 운송장으로 들어와 물품가격 합계로 면세 여부를 판단하므로, 합계가 한도를 넘는지 먼저 확인하세요.
             무게가 2kg 이하라면 K-Packet이, 그 이상이라면 EMS가 대체로 유리합니다.
           </p>
         </section>

@@ -254,7 +254,7 @@ export default function HomePage() {
                   {showVitaminWarning && (
                     <div className={styles.vitaminWarning}>
                       <AlertTriangle size={14} style={{ flexShrink: 0 }} />
-                      6병을 넘으면 자가사용으로 인정되지 않아 면세가 안 되고, 식약처 요건 확인 대상이 됩니다(통관 보류 가능)
+                      건강기능식품은 1인 6병까지 자가사용으로 인정됩니다. 넘으면 면세를 받을 수 없고 식약처 요건 확인 대상이 될 수 있습니다(통관 보류 가능)
                     </div>
                   )}
                 </div>
@@ -657,25 +657,27 @@ export default function HomePage() {
               <hr className={styles.divider} />
 
               <section style={{ marginBottom: 40 }}>
-                <h2>⚠️ 합산과세 — 직구 세금 폭탄 원인 1위</h2>
+                <h2>⚠️ 합산과세 — 나눠 보내도 합쳐지는 경우</h2>
                 <p>
-                  구매 날짜가 달라도 <strong>같은 나라 물건 2개 이상이 같은 날 한국 도착</strong>하면
-                  세관이 전체 금액을 합산해 과세합니다. 각각 면세 구간이어도 합치면 초과될 수 있습니다.
+                  <strong>하나의 운송장으로 들어온 물품을 나눠 통관</strong>하거나,{" "}
+                  <strong>같은 해외 판매자에게서 같은 날 산 물품을 나눠 반입</strong>하면 세관이 가격을 합쳐 면세 여부를 판단합니다.
+                  각각은 면세 구간이어도 합치면 한도를 넘을 수 있습니다. 2022년 11월부터 &lsquo;같은 날 입항&rsquo; 기준은 없어져,
+                  판매자와 구매일이 다른 물건은 같은 날 도착해도 각각 판단합니다.
                 </p>
                 <div className={styles.guideCallout} style={{ background: "var(--danger-light)", border: "1px solid var(--danger-border)" }}>
-                  <h4 style={{ color: "var(--danger)" }}>🚨 일본 직구 합산과세 사례</h4>
+                  <h4 style={{ color: "var(--danger)" }}>🚨 일본 직구 합산 사례</h4>
                   <ul style={{ margin: "8px 0 0", paddingLeft: 18, fontSize: 14, color: "var(--text-primary)", lineHeight: 1.75 }}>
-                    <li>라쿠텐 의류 ¥12,000 + 아마존 재팬 화장품 ¥10,000 → 각각 면세</li>
-                    <li>같은 날 한국 도착: ¥22,000 ≈ $148 → 면세처럼 보이지만...</li>
-                    <li><strong style={{ color: "var(--danger)" }}>배송비 포함 시 $150 초과 → 전액 과세 대상!</strong></li>
+                    <li>같은 쇼핑몰 판매자에게서 같은 날 의류 ¥14,000 + 가방 ¥12,000 구매</li>
+                    <li>배대지에서 상자 두 개로 나눠 보냄 → 각각은 $150 이하</li>
+                    <li><strong style={{ color: "var(--danger)" }}>같은 판매자·같은 날 구매라 합산 → $150 초과 시 전체 금액 과세</strong></li>
                   </ul>
                 </div>
-                <h3>합산과세 피하는 3가지 방법</h3>
+                <h3>합법적으로 대비하는 3가지 방법</h3>
                 <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
                   {[
-                    { icon: "1️⃣", title: "첫 번째 물건 통관 완료 후 다음 배송 결제", desc: "배송조회에서 '반출 완료' 확인 후 다음 배송비 결제 — 가장 확실한 방법" },
-                    { icon: "2️⃣", title: "다른 나라에서 분산 구매", desc: "미국 + 일본처럼 출발국이 다르면 같은 날 도착해도 합산 안 됨" },
-                    { icon: "3️⃣", title: "수취인 정보 다르게 설정", desc: "이름·개인통관고유부호 중 하나만 달라도 별도 화물로 처리 (가족 명의 활용)" },
+                    { icon: "1️⃣", title: "합배송 전에 합계 확인", desc: "배대지에서 묶으면 한 운송장으로 들어와 합계로 판단합니다. 세금과 배송비 절약분을 비교해 보세요." },
+                    { icon: "2️⃣", title: "같은 판매자 물건은 한 묶음으로 계산", desc: "같은 날 산 물건은 상자를 나눠도 합산되니, 처음부터 합계로 면세 여부를 따져보세요." },
+                    { icon: "3️⃣", title: "주문 내역·영수증 보관", desc: "판매자나 구매일이 다르다는 걸 입증할 수 있습니다. 가족 이름으로 쪼개 받는 건 부당 분할로 추징될 수 있어요." },
                   ].map((item) => (
                     <div key={item.icon} style={{ display: "flex", gap: 12, padding: "13px 16px", background: "var(--bg-page)", borderRadius: 10, border: "1px solid var(--border-color)" }}>
                       <span style={{ fontSize: 20, flexShrink: 0 }}>{item.icon}</span>
@@ -825,7 +827,7 @@ export default function HomePage() {
               <span style={{ fontSize: 22 }}>⚠️</span>
               <div>
                 <p style={{ margin: 0, fontWeight: 700, fontSize: 14 }}>합산과세 위험 체크</p>
-                <p style={{ margin: "3px 0 0", fontSize: 12, color: "var(--text-secondary)" }}>여러 건이 같은 날 도착하면 세금 폭탄</p>
+                <p style={{ margin: "3px 0 0", fontSize: 12, color: "var(--text-secondary)" }}>합배송·같은 판매자 구매 합계 확인</p>
               </div>
               <span style={{ marginLeft: "auto", color: "var(--primary)", fontWeight: 700 }}>→</span>
             </Link>
