@@ -13,3 +13,7 @@ out/
 # OS
 .DS_Store
 Thumbs.db
+
+# Python 캐시 (scripts/content 글 빌드)
+__pycache__/
+*.pyc
